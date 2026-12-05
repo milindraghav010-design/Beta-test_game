@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SKYFORGE — Carrier Hero Assault</title>
 <style>
-  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;font-family:Arial,Helvetica,sans-serif;color:#fff;touch-action:none}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;font-family:Arial,Helvetica,sans-serif;color:#fff;touch-action:none;user-select:none}
   #game{position:fixed;inset:0}
   #hud{position:fixed;inset:0;pointer-events:none}
   .top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -13,95 +13,104 @@
   .panel{background:#07111dcc;border:1px solid #75d9ff55;border-radius:12px;padding:9px 12px;backdrop-filter:blur(8px);box-shadow:0 6px 25px #0006}
   .health{width:150px;height:8px;background:#38232a;border-radius:9px;margin-top:6px;overflow:hidden}
   #hpbar{height:100%;width:100%;background:linear-gradient(90deg,#ff354f,#ffb04b);transition:width .15s}
-  #mission{position:absolute;top:78px;left:14px;font-size:12px;color:#d5e7f5;max-width:230px}
-  #centerMsg{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(20px,4vw,38px);letter-spacing:2px;text-align:center;text-shadow:0 3px 15px #000;opacity:0;transition:opacity .25s}
-  #bottom{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);text-align:center;font-size:11px;color:#d4e5f2;text-shadow:0 2px 5px #000;white-space:nowrap}
+  #mission{position:absolute;top:78px;left:14px;font-size:12px;color:#d5e7f5;max-width:240px}
+  #storyHud{position:absolute;top:128px;left:14px;max-width:270px;padding:10px 12px;border:1px solid #ff526688;border-radius:9px;background:#120b18dd;color:#fff;font-size:11px;display:none;line-height:1.45}
+  #storyHud b{display:block;color:#ff9eaa;letter-spacing:1px;margin-bottom:4px}
+  #centerMsg{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(20px,4vw,36px);letter-spacing:2px;text-align:center;text-shadow:0 3px 18px #000;opacity:0;transition:opacity .25s;white-space:pre-line}
+  #bottom{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);text-align:center;font-size:11px;color:#d4e5f2;text-shadow:0 2px 5px #000;white-space:nowrap}
   #cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.9}
-  #cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 5px #00d9ff}
+  #cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 6px #00e5ff}
   #cross:before{width:2px;height:18px;left:8px}#cross:after{height:2px;width:18px;top:8px}
-  #controls{position:absolute;bottom:22px;right:16px;display:flex;gap:10px;pointer-events:auto}
-  .btn{width:66px;height:66px;border-radius:50%;border:1px solid #9ceaff88;background:#071a2dcc;color:white;font-weight:900;font-size:11px;box-shadow:0 4px 18px #0008;touch-action:none}
-  .btn:active{background:#087baacc;transform:scale(.96)}
+  #controls{position:absolute;bottom:24px;right:16px;display:flex;gap:9px;pointer-events:auto;flex-wrap:wrap;max-width:220px;justify-content:flex-end}
+  .btn{width:62px;height:62px;border-radius:50%;border:1px solid #9ceaff88;background:#071a2dcc;color:white;font-weight:900;font-size:10px;letter-spacing:.6px;box-shadow:0 4px 18px #0008;touch-action:none;cursor:pointer}
+  .btn:active{background:#087baacc;transform:scale(.95)}
+  .btn.slam{border-color:#ff6b7e;background:#2b0c16dd}
   #stick{position:absolute;bottom:28px;left:25px;width:112px;height:112px;border-radius:50%;border:1px solid #b8eaff66;background:#071a2d88;pointer-events:auto;touch-action:none}
   #nub{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:#b8eaff88;border:1px solid #fff9}
-  #start{position:fixed;inset:0;background:linear-gradient(130deg,#06101deF,#0a2039dd),radial-gradient(circle at 70% 30%,#12628b66,transparent 40%);display:flex;align-items:center;justify-content:center;text-align:center;z-index:5}
-  #start .card{width:min(88vw,460px);padding:28px 22px;border:1px solid #79dfff66;border-radius:20px;background:#071421e8;box-shadow:0 20px 80px #000b}
-  h1{margin:0 0 8px;font-size:clamp(32px,8vw,54px);letter-spacing:4px}
-  .sub{color:#b8d5e7;line-height:1.5;font-size:14px}
-  #play{margin-top:18px;padding:15px 35px;border:0;border-radius:30px;background:linear-gradient(90deg,#00b8e8,#2471ff);color:white;font-weight:900;font-size:16px;letter-spacing:1px}
-  .tiny{font-size:11px;color:#8baabd;margin-top:14px;line-height:1.5}
-  @media(min-width:800px){#stick,#controls{opacity:.72}.btn{width:58px;height:58px}}
-
-  #start{background:linear-gradient(90deg,rgba(2,7,16,.94),rgba(2,7,16,.72) 42%,rgba(2,7,16,.12));align-items:center;justify-content:flex-start;text-align:left;overflow:hidden}
+  #start{position:fixed;inset:0;background:linear-gradient(90deg,rgba(2,7,16,.94),rgba(2,7,16,.72) 45%,rgba(2,7,16,.14));display:flex;align-items:center;justify-content:flex-start;text-align:left;overflow:hidden;z-index:5}
   #start:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 72% 32%,#ed263544,transparent 28%),linear-gradient(0deg,#050a14aa,transparent 55%);pointer-events:none}
   .menu-wrap{position:relative;z-index:3;width:100%;height:100%;display:flex;align-items:center;padding:clamp(20px,5vw,70px);box-sizing:border-box}
   .menu-brand{position:absolute;top:24px;left:clamp(20px,5vw,70px);display:flex;flex-direction:column;gap:3px;letter-spacing:3px;text-shadow:0 2px 12px #000}
   .menu-brand span{font-size:10px;color:#ff5266;font-weight:900}.menu-brand b{font-size:17px}.menu-brand small{font-size:9px;color:#a9bdcf}
-  .menu-card{width:min(360px,88vw);margin-top:45px;text-shadow:0 2px 10px #000}
-  .menu-card h1{font-size:clamp(44px,8vw,76px);line-height:.83;letter-spacing:-2px;font-style:italic;margin:12px 0 18px}
+  .menu-card{width:min(365px,88vw);margin-top:45px;text-shadow:0 2px 10px #000}
+  .menu-card h1{font-size:clamp(42px,8vw,74px);line-height:.85;letter-spacing:-2px;font-style:italic;margin:12px 0 16px}
   .menu-card h1 em{color:#fa344e;font-style:italic}
   .eyebrow{font-size:10px;letter-spacing:2px;color:#ff9ba7;font-weight:900}
-  .menu-card .sub{max-width:300px;margin-bottom:22px}
-  .menu-action{display:block;width:100%;padding:14px 18px;margin:9px 0;border:1px solid #ff627766;border-radius:5px;background:linear-gradient(90deg,#d91e39,#861326);color:white;font-weight:900;letter-spacing:2px;text-align:left;cursor:pointer}
-  .menu-action.secondary{background:#07111dcc;border-color:#b7d6ed55;padding:11px 18px;font-size:12px}
-  .menu-card .tiny{margin-top:16px}
-  .settings-panel{display:none;position:absolute;z-index:5;left:clamp(20px,5vw,70px);top:50%;transform:translateY(-42%);width:min(330px,82vw);padding:20px;background:#071421f2;border:1px solid #ff526688;border-radius:12px;box-shadow:0 20px 80px #000c}
-  .settings-panel.open{display:block}.settings-head{font-weight:900;letter-spacing:2px;margin-bottom:18px;display:flex;justify-content:space-between}
-  .settings-head button{background:none;color:white;border:0;font-size:18px}
-  .settings-panel label{display:block;font-size:12px;color:#c6d9e7;margin:13px 0}
-  .settings-panel select{display:block;width:100%;margin-top:7px;padding:10px;background:#10283a;color:white;border:1px solid #6e9db8;border-radius:5px}
-  .settings-panel input[type=range]{display:block;width:100%;margin-top:9px}
+  .menu-card .sub{max-width:310px;margin-bottom:18px;color:#c7dced;line-height:1.5;font-size:13px}
+  .menu-action{display:block;width:100%;padding:13px 18px;margin:8px 0;border:1px solid #ff627766;border-radius:5px;background:linear-gradient(90deg,#d91e39,#861326);color:white;font-weight:900;letter-spacing:2px;text-align:left;cursor:pointer}
+  .menu-action.secondary{background:#07111dcc;border-color:#b7d6ed55;padding:10px 18px;font-size:12px}
+  .tiny{font-size:11px;color:#8baabd;margin-top:12px;line-height:1.5}
+  .campaign-note{font-size:10px;letter-spacing:1.3px;color:#ffb5bf;border-left:2px solid #ff405b;padding:7px 10px;margin:10px 0 14px;background:#190d18aa}
+  .settings-panel{display:none;position:absolute;z-index:6;left:clamp(20px,5vw,70px);top:50%;transform:translateY(-45%);width:min(340px,84vw);padding:20px;background:#071421f5;border:1px solid #ff526688;border-radius:12px;box-shadow:0 20px 80px #000c}
+  .settings-panel.open{display:block}
+  .settings-head{font-weight:900;letter-spacing:2px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+  .settings-head button{background:none;color:white;border:0;font-size:18px;cursor:pointer}
+  .settings-panel label{display:block;font-size:12px;color:#c6d9e7;margin:12px 0}
+  .settings-panel select{display:block;width:100%;margin-top:7px;padding:9px;background:#10283a;color:white;border:1px solid #6e9db8;border-radius:5px}
+  .settings-panel input[type=range]{display:block;width:100%;margin-top:8px}
   .settings-panel .checkrow{display:flex;align-items:center;gap:9px}
-  @media(max-width:650px){.menu-wrap{align-items:flex-end;padding:24px}.menu-card{margin:0 0 10px}.menu-brand{top:18px}.settings-panel{left:24px;top:48%}}
-
-
   #rosterPanel{max-height:72vh;overflow:auto}
-  .roster-item{padding:9px;margin:7px 0;border:1px solid #6e9db855;border-radius:7px;background:#10283a;color:#d9e9f5;font-size:12px}
+  .roster-item{padding:9px;margin:7px 0;border:1px solid #6e9db855;border-radius:7px;background:#10283a;color:#d9e9f5;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
   .roster-item.locked{opacity:.55}
-  .roster-item strong{color:#fff}
-  .campaign-note{font-size:10px;letter-spacing:1.3px;color:#ffb5bf;border-left:2px solid #ff405b;padding:7px 10px;margin:12px 0 16px;background:#190d18aa}
-  #storyHud{position:absolute;top:126px;left:14px;max-width:260px;padding:10px 12px;border:1px solid #ff526688;border-radius:9px;background:#120b18dd;color:#fff;font-size:11px;display:none;line-height:1.45}
-  #storyHud b{display:block;color:#ff9eaa;letter-spacing:1px;margin-bottom:4px}
-
+  .roster-pick{padding:5px 9px;border-radius:5px;border:1px solid #75d9ff88;background:#09263d;color:#fff;font-size:10px;font-weight:900;cursor:pointer}
+  @media(min-width:800px){#stick,#controls{opacity:.78}.btn{width:56px;height:56px}}
+  @media(max-width:650px){.menu-wrap{align-items:flex-end;padding:24px}.menu-card{margin:0 0 10px}.menu-brand{top:18px}.settings-panel{left:24px;top:48%}}
 </style>
 </head>
 <body>
 <div id="game"></div>
 <div id="hud">
  <div class="top">
-  <div><div class="brand">✦ SKYFORGE <span style="color:#46d9ff">CARRIER ASSAULT</span></div><div class="health"><div id="hpbar"></div></div><div style="font-size:10px;margin-top:4px;color:#c5dbea">ARMOR <span id="hptext">100</span>%</div></div>
+  <div>
+   <div class="brand">✦ SKYFORGE <span style="color:#46d9ff">CARRIER ASSAULT</span></div>
+   <div class="health"><div id="hpbar"></div></div>
+   <div style="font-size:10px;margin-top:4px;color:#c5dbea">ARMOR <span id="hptext">100</span>%</div>
+  </div>
   <div style="display:flex;gap:7px;align-items:flex-start">
-   <button id="switchCharacter" class="panel" style="pointer-events:auto;color:#fff;border:1px solid #ff8799;background:#190d18dd;font-weight:900;font-size:11px;padding:9px;cursor:pointer">HERO: MARVEL. MOBILE EDITION</button>
+   <button id="switchCharacter" class="panel" style="pointer-events:auto;color:#fff;border:1px solid #ff8799;background:#190d18dd;font-weight:900;font-size:11px;padding:9px;cursor:pointer">HERO: CRIMSON VANGUARD</button>
    <div class="panel" style="font-size:12px;text-align:right">ELIMINATIONS <b id="kills">0</b><br><span style="color:#8ccde8">WAVE <b id="wave">1</b></span></div>
   </div>
  </div>
- <div id="mission" class="panel">MISSION: Clear the flight deck<br>Fly • Fight • Blast • Explore</div>
- <div id="storyHud"><b id="chapterName"></b><span id="chapterObjective"></span><div id="chapterProgress" style="margin-top:6px;color:#ffd0d6;font-weight:900"></div></div>
+ <div id="mission" class="panel">MISSION: Clear the flight deck<br>Fly • Blast • Slam • Explore</div>
+ <div id="storyHud">
+  <b id="chapterName"></b>
+  <div id="chapterObjective"></div>
+  <div id="chapterProgress" style="margin-top:6px;color:#8ccde8;font-weight:bold;"></div>
+ </div>
  <div id="cross"></div><div id="centerMsg"></div>
  <div id="stick"><div id="nub"></div></div>
- <div id="controls"><button class="btn" id="fly">BOOST</button><button class="btn" id="hit">PUNCH</button><button class="btn" id="fire">BLAST</button></div>
- <div id="bottom">WASD / LEFT STICK: MOVE &nbsp; • &nbsp; MOUSE / DRAG: AIM &nbsp; • &nbsp; SPACE: BOOST &nbsp; • &nbsp; CLICK: BLAST</div>
+ <div id="controls">
+  <button class="btn slam" id="slamBtn">SLAM</button>
+  <button class="btn" id="fly">BOOST</button>
+  <button class="btn" id="hit">PUNCH</button>
+  <button class="btn" id="fire">BLAST</button>
+ </div>
+ <div id="bottom">WASD / STICK: MOVE &nbsp;•&nbsp; DRAG: AIM &nbsp;•&nbsp; SPACE: FLY &nbsp;•&nbsp; CLICK / F: BLAST &nbsp;•&nbsp; E: PUNCH &nbsp;•&nbsp; R: SLAM &nbsp;•&nbsp; C: HERO</div>
 </div>
+
 <div id="start">
  <div class="menu-wrap">
-  <div class="menu-brand"><span>MARVEL-STYLE</span><b>HERO UNIVERSE</b><small>FAN-MADE ACTION GAME</small></div>
+  <div class="menu-brand"><span>MARVEL-STYLE</span><b>HERO UNIVERSE</b><small>CARRIER ASSAULT EDITION</small></div>
   <div class="menu-card">
-   <div class="eyebrow">NEW YORK • CITY UNDER ATTACK</div><h1>MARVEL<br><em>MOBILE EDITION</em></h1>
-   <p class="sub">A lone masked hero must stop a citywide invasion, uncover who is behind it, and save the people of New York.</p>
-   <div class="campaign-note">8 CHAPTERS · SOLO CAMPAIGN · TARGET LENGTH 4H 50M</div>
+   <div class="eyebrow">CARRIER STRIKE • SKY UNDER SIEGE</div>
+   <h1>SKYFORGE<br><em>ASSAULT</em></h1>
+   <p class="sub">Soar above the flight deck, fire repulsor blasts, trigger crimson ground slams, and take down enemy raiders and VTOL gunships.</p>
+   <div class="campaign-note">8 CHAPTERS · SOLO CAMPAIGN · RANDOM HERO UNLOCKS</div>
    <button id="storyBtn" class="menu-action">STORY MODE</button>
    <button id="play" class="menu-action secondary">FREE PLAY</button>
    <button id="settingsBtn" class="menu-action secondary">SETTINGS</button>
    <button id="displayBtn" class="menu-action secondary">DISPLAY / RESOLUTION</button>
    <button id="rosterBtn" class="menu-action secondary">CHARACTERS / COLLECTION</button>
    <button id="controlsBtn" class="menu-action secondary">CONTROLS</button>
-   <div id="rosterPanel" class="settings-panel">
-    <div class="settings-head">HERO COLLECTION <button id="closeRoster">✕</button></div>
-    <div id="rosterList"></div>
-    <p class="tiny">Complete story missions to unlock a random hero. Only your first hero is available at the beginning.</p>
-   </div>
-   <div class="tiny">Fan-made browser prototype • Best in landscape mode</div>
+   <div class="tiny">Fan-made 3D browser action game • Best in landscape mode</div>
   </div>
+
+  <div id="rosterPanel" class="settings-panel">
+   <div class="settings-head">HERO COLLECTION <button id="closeRoster">✕</button></div>
+   <div id="rosterList"></div>
+   <p class="tiny">Complete Story Mode chapters to unlock a random hero, or switch any unlocked hero during play (C).</p>
+  </div>
+
   <div id="settingsPanel" class="settings-panel">
    <div class="settings-head">GAME SETTINGS <button id="closeSettings">✕</button></div>
    <label>Display resolution<select id="resolution"><option value="auto">Auto / Device</option><option value="1280">1280 × 720</option><option value="1600">1600 × 900</option><option value="1920">1920 × 1080</option></select></label>
@@ -112,118 +121,255 @@
   </div>
  </div>
 </div>
+
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
-const root=document.querySelector('#game');
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x8da9bd); scene.fog=new THREE.Fog(0x8da9bd,90,260);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,600);
-const renderer=new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xdceeff,0x394653,2.0));
-const sun=new THREE.DirectionalLight(0xffe2c2,3.2);sun.position.set(-45,75,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
-const mat=(c,m=0,r=.55)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
-const deckMat=mat(0x303b48,.65,.8), edgeMat=mat(0x121d2a,.7), yellow=mat(0xf4b82d,.35), white=mat(0xc8d2d8,.2), red=mat(0xb9162b,.65,.28), dark=mat(0x111722,.7,.3), glow=new THREE.MeshBasicMaterial({color:0x23dfff}), enemyGlow=new THREE.MeshBasicMaterial({color:0xff334d});
-const deck=new THREE.Mesh(new THREE.BoxGeometry(150,3,82),deckMat);deck.position.y=-1.5;deck.receiveShadow=true;scene.add(deck);
-const ocean=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshStandardMaterial({color:0x164d70,metalness:.45,roughness:.28}));ocean.rotation.x=-Math.PI/2;ocean.position.y=-5;scene.add(ocean);
-function box(w,h,d,material,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-for(let x=-68;x<=68;x+=17){box(.55,.04,82,yellow,x,.04,0)}
-for(let z=-37;z<=37;z+=18){box(150,.035,.35,white,0,.05,z)}
-// runway arrows / markings
-for(let x=-48;x<55;x+=14){let a=box(5,.05,.7,white,x,.07,-4);a.rotation.y=0}
-for(let z=-30;z<=30;z+=10){box(1.1,.05,5,yellow,57,.08,z)}
-// island superstructure
-box(22,14,17,edgeMat,47,7,-23);box(20,3,16,mat(0x586b79,.5),47,15,-23);
-for(let i=0;i<5;i++)box(2,7,2,white,39+i*4,20,-23);
-box(2,25,2,dark,53,24,-22);
-// distant coastline / clouds
-for(let i=0;i<18;i++){let cloud=new THREE.Mesh(new THREE.SphereGeometry(5+Math.random()*7,12,10),new THREE.MeshStandardMaterial({color:0xe6edf0,roughness:1,transparent:true,opacity:.65}));cloud.position.set((Math.random()-.5)*300,35+Math.random()*45,-110-Math.random()*100);cloud.scale.y=.45;scene.add(cloud)}
-// aircraft parked on deck
-function makeJet(x,z,s=1){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.ConeGeometry(1.15,10,8),white);body.rotation.x=Math.PI/2;body.position.y=1;g.add(body);let wing=new THREE.Mesh(new THREE.BoxGeometry(11,.22,2.5),edgeMat);wing.position.set(0,.6,0);g.add(wing);let tail=new THREE.Mesh(new THREE.BoxGeometry(4,.18,1.3),white);tail.position.set(0,1,-3.7);g.add(tail);g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=Math.PI/2;scene.add(g);return g}
-makeJet(-42,-25,1.1);makeJet(-43,24,.9);makeJet(20,29,.85);
-// Hero builder: red armored humanoid with glowing chest/core and helmet
-function humanoid(isEnemy=false){
- const group=new THREE.Group();
- const armor=isEnemy?mat(0x26364b,.82,.25):mat(0x9f1426,.78,.23);
- const black=mat(0x101722,.72,.28), trim=mat(isEnemy?0x55d9ff:0xff344b,.65,.22);
- const skin=mat(0x333b48,.25,.45);
- const limbs={arms:[],legs:[],hands:[],feet:[]};
- function part(geo,m,parent,x,y,z){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
- // Torso, layered chest armor and abdominal plates
- part(new THREE.CapsuleGeometry(.57,.92,7,14),armor,group,0,2.22,0);
- part(new THREE.BoxGeometry(.84,.62,.22),trim,group,0,2.52,.49);
- part(new THREE.BoxGeometry(.48,.22,.16),glow,group,0,2.53,.62);
- for(let i=0;i<3;i++)part(new THREE.BoxGeometry(.58-i*.07,.16,.14),black,group,0,1.92-i*.18,.42);
- // Helmet with face visor and crown
- part(new THREE.SphereGeometry(.47,20,16),armor,group,0,3.34,0);
- part(new THREE.BoxGeometry(.62,.19,.15),isEnemy?enemyGlow:glow,group,0,3.39,.405);
- part(new THREE.BoxGeometry(.38,.13,.12),black,group,0,3.12,.38);
- // shoulder shells
- part(new THREE.SphereGeometry(.43,16,12),armor,group,-.83,2.79,0);
- part(new THREE.SphereGeometry(.43,16,12),armor,group,.83,2.79,0);
- // Pivoted arms: upper arm, elbow, forearm, fist
- for(const s of [-1,1]){
-   const shoulder=new THREE.Group();shoulder.position.set(s*.88,2.72,0);group.add(shoulder);
-   part(new THREE.CapsuleGeometry(.23,.58,5,10),black,shoulder,0,-.43,0);
-   part(new THREE.SphereGeometry(.25,12,10),trim,shoulder,0,-.78,.02);
-   const fore=new THREE.Group();fore.position.set(0,-.78,.02);shoulder.add(fore);
-   part(new THREE.CapsuleGeometry(.22,.57,5,10),armor,fore,0,-.36,.03);
-   part(new THREE.BoxGeometry(.38,.34,.42),black,fore,0,-.75,.12);
-   const fist=part(new THREE.SphereGeometry(.24,12,10),trim,fore,0,-.88,.18);
-   limbs.arms.push({pivot:shoulder,fore,side:s});limbs.hands.push(fist);
-   const hip=new THREE.Group();hip.position.set(s*.34,1.55,0);group.add(hip);
-   part(new THREE.CapsuleGeometry(.28,.62,5,10),black,hip,0,-.48,0);
-   part(new THREE.SphereGeometry(.25,12,10),trim,hip,0,-.84,.02);
-   const shin=new THREE.Group();shin.position.set(0,-.84,.02);hip.add(shin);
-   part(new THREE.CapsuleGeometry(.24,.58,5,10),armor,shin,0,-.34,.02);
-   part(new THREE.BoxGeometry(.48,.25,.78),black,shin,0,-.72,.18);
-   limbs.legs.push({pivot:hip,shin,side:s});
- }
- // armored back pack and paired turbine housings
- part(new THREE.BoxGeometry(1.05,.9,.46),black,group,0,2.34,-.52);
- for(const s of [-1,1]){
-   part(new THREE.CylinderGeometry(.22,.29,.62,14),trim,group,s*.34,1.95,-.83).rotation.x=Math.PI/2;
-   const nozzle=part(new THREE.CylinderGeometry(.13,.18,.12,12),glow,group,s*.34,1.95,-1.16);nozzle.rotation.x=Math.PI/2;
- }
- group.userData={limbs,animPhase:Math.random()*6,isEnemy};
- return group;
+
+const root = document.querySelector('#game');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9cb0be);
+scene.fog = new THREE.FogExp2(0xa5b4be, 0.0042);
+
+const camera = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.1, 700);
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+root.appendChild(renderer.domElement);
+
+// Warm golden-hour overcast sky + directional sun
+scene.add(new THREE.HemisphereLight(0xeef5fc, 0x3b4856, 1.9));
+const sun = new THREE.DirectionalLight(0xffcf96, 3.1);
+sun.position.set(60, 48, -80);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.near = 10;
+sun.shadow.camera.far = 260;
+const dCam = 95;
+sun.shadow.camera.left = -dCam;
+sun.shadow.camera.right = dCam;
+sun.shadow.camera.top = dCam;
+sun.shadow.camera.bottom = -dCam;
+scene.add(sun);
+
+const mat = (color, metalness = 0.2, roughness = 0.6, emissive = 0, emissiveIntensity = 0) =>
+  new THREE.MeshStandardMaterial({ color, metalness, roughness, emissive, emissiveIntensity });
+
+const deckMat = mat(0x3a434e, 0.55, 0.78);
+const edgeMat = mat(0x16202b, 0.7, 0.45);
+const yellow = mat(0xf4b92e, 0.3, 0.45);
+const white = mat(0xd8e0e6, 0.2, 0.45);
+const dark = mat(0x121822, 0.65, 0.35);
+const goldMat = mat(0xe5b13a, 0.85, 0.24);
+const cyanGlowMat = new THREE.MeshBasicMaterial({ color: 0x38f2ff });
+const redLaserMat = new THREE.MeshBasicMaterial({ color: 0xff2b45 });
+
+// Carrier Flight Deck & Animated Ocean
+const deck = new THREE.Mesh(new THREE.BoxGeometry(168, 3.5, 92), deckMat);
+deck.position.y = -1.75;
+deck.receiveShadow = true;
+scene.add(deck);
+
+const ocean = new THREE.Mesh(
+  new THREE.PlaneGeometry(1400, 1400, 48, 48),
+  new THREE.MeshStandardMaterial({ color: 0x1a4f6e, metalness: 0.55, roughness: 0.26 })
+);
+ocean.rotation.x = -Math.PI / 2;
+ocean.position.y = -6.5;
+ocean.receiveShadow = true;
+scene.add(ocean);
+const oceanPosAttr = ocean.geometry.attributes.position;
+const oceanBaseY = new Float32Array(oceanPosAttr.count);
+for (let i = 0; i < oceanPosAttr.count; i++) oceanBaseY[i] = oceanPosAttr.getY(i);
+
+function box(w, h, d, material, x, y, z) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  scene.add(m);
+  return m;
 }
 
-// Menu backdrop: stylized Manhattan skyline and a wall-clinging web hero.
-const cityGroup=new THREE.Group();scene.add(cityGroup);
-const cityMats=[mat(0x17283b,.35,.7),mat(0x24364a,.3,.65),mat(0x101d2d,.4,.6)];
-for(let i=0;i<24;i++){
- const w=8+Math.random()*9,h=18+Math.random()*38,d=7+Math.random()*8;
- const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),cityMats[i%cityMats.length]);
- b.position.set(-90+i*8,h/2-3,-58-Math.random()*24);b.castShadow=true;cityGroup.add(b);
- for(let y=5;y<h-3;y+=4)for(let x=-w/2+1;x<w/2-1;x+=2.3){
-  const win=new THREE.Mesh(new THREE.BoxGeometry(.65,1.1,.08),new THREE.MeshBasicMaterial({color:Math.random()>.45?0x62b8db:0xf2b66b,transparent:true,opacity:.5}));
-  win.position.set(x,y,d/2+.05);b.add(win);
- }
-}
-const menuWall=new THREE.Mesh(new THREE.BoxGeometry(18,46,2),mat(0x293b50,.35,.7));menuWall.position.set(28,20,-39);menuWall.castShadow=true;scene.add(menuWall);
-const wallHero=humanoid(false);wallHero.scale.setScalar(1.2);wallHero.position.set(23,12,-36.5);wallHero.rotation.y=Math.PI;wallHero.rotation.z=-.18;scene.add(wallHero);
+// Deck markings & runway stripes
+for (let x = -72; x <= 72; x += 18) box(0.6, 0.05, 90, yellow, x, 0.03, 0);
+for (let z = -40; z <= 40; z += 16) box(164, 0.04, 0.36, white, 0, 0.04, z);
+for (let x = -54; x <= 54; x += 14) box(5.2, 0.06, 0.85, white, x, 0.06, -6);
 
-const hero=humanoid(false);hero.position.set(0,0,10);scene.add(hero);
-// Twin animated red-orange exhaust flames with a blue-white hot core.
-const exhausts=[];
-for(let s of [-1,1]){
- const flame=new THREE.Mesh(new THREE.ConeGeometry(.28,2.0,14),new THREE.MeshBasicMaterial({color:0xff321d,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
- flame.rotation.x=Math.PI;flame.position.set(s*.34,1.35,-1.14);hero.add(flame);exhausts.push(flame);
- const inner=new THREE.Mesh(new THREE.ConeGeometry(.15,1.55,12),new THREE.MeshBasicMaterial({color:0xffa12b,transparent:true,opacity:.96,blending:THREE.AdditiveBlending,depthWrite:false}));
- inner.rotation.x=Math.PI;inner.position.set(s*.34,1.18,-1.2);hero.add(inner);exhausts.push(inner);
- const core=new THREE.Mesh(new THREE.ConeGeometry(.075,1.12,10),new THREE.MeshBasicMaterial({color:0xdafaff,transparent:true,opacity:.98,blending:THREE.AdditiveBlending,depthWrite:false}));
- core.rotation.x=Math.PI;core.position.set(s*.34,1.05,-1.23);hero.add(core);exhausts.push(core);
+// Carrier Island Superstructure
+box(24, 15, 17, edgeMat, 48, 7.5, -28);
+box(22, 3, 16, mat(0x5a6d7c, 0.5, 0.5), 48, 16, -28);
+for (let i = 0; i < 5; i++) box(2.2, 7, 2.2, white, 40 + i * 4, 21, -28);
+box(2.2, 26, 2.2, dark, 54, 25, -27);
+
+// Curved Bulkhead Wall with Shield Emblem (seen in video around 00:12)
+const bulkheadGroup = new THREE.Group();
+bulkheadGroup.position.set(-22, 0, -34);
+const wallCurve = new THREE.Mesh(
+  new THREE.CylinderGeometry(26, 26, 16, 28, 1, true, -0.55, 1.1),
+  mat(0x4f5b66, 0.6, 0.55)
+);
+wallCurve.position.y = 8;
+wallCurve.castShadow = true;
+wallCurve.receiveShadow = true;
+bulkheadGroup.add(wallCurve);
+for (let r = -4; r <= 4; r++) {
+  const ang = r * 0.11;
+  const rib = new THREE.Mesh(new THREE.BoxGeometry(0.65, 16, 1.1), mat(0x28323c, 0.7, 0.4));
+  rib.position.set(Math.sin(ang) * 25.8, 8, Math.cos(ang) * 25.8);
+  rib.rotation.y = ang;
+  bulkheadGroup.add(rib);
+}
+// Circular Shield Emblem mounted on bulkhead
+const shieldGroup = new THREE.Group();
+shieldGroup.position.set(-8.5, 7.5, 24.4);
+shieldGroup.rotation.y = -0.34;
+const r1 = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 0.35, 28), mat(0xb81d33, 0.75, 0.25));
+r1.rotation.x = Math.PI / 2;
+const r2 = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.25, 0.4, 28), white);
+r2.rotation.x = Math.PI / 2;
+const r3 = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.45, 28), mat(0xb81d33, 0.75, 0.25));
+r3.rotation.x = Math.PI / 2;
+const r4 = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.5, 24), mat(0x1b4f8c, 0.7, 0.28));
+r4.rotation.x = Math.PI / 2;
+shieldGroup.add(r1, r2, r3, r4);
+bulkheadGroup.add(shieldGroup);
+scene.add(bulkheadGroup);
+
+// Parked Jets, Yellow Ground Carts & Crates
+function makeJet(x, z, s = 1, rotY = Math.PI / 2) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.ConeGeometry(1.25, 11.5, 8), mat(0x6e7b85, 0.55, 0.45));
+  body.rotation.x = Math.PI / 2;
+  body.position.y = 1.1;
+  body.castShadow = true;
+  g.add(body);
+  const wing = new THREE.Mesh(new THREE.BoxGeometry(12.5, 0.24, 2.8), mat(0x4c5863, 0.6, 0.45));
+  wing.position.set(0, 0.7, 0.3);
+  wing.castShadow = true;
+  g.add(wing);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.2, 1.5), mat(0x6e7b85, 0.5, 0.5));
+  tail.position.set(0, 1.2, -4.2);
+  g.add(tail);
+  g.position.set(x, 0, z);
+  g.scale.setScalar(s);
+  g.rotation.y = rotY;
+  scene.add(g);
+  return g;
+}
+makeJet(-48, -16, 1.15, 0.7);
+makeJet(-46, 22, 0.95, 1.4);
+makeJet(26, 26, 0.95, 1.8);
+
+function makeCart(x, z) {
+  const g = new THREE.Group();
+  const ch = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.4), yellow);
+  ch.position.y = 0.75;
+  ch.castShadow = true;
+  g.add(ch);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 1.2), dark);
+  cab.position.set(-0.6, 1.55, 0);
+  g.add(cab);
+  for (const wx of [-0.85, 0.85]) for (const wz of [-0.72, 0.72]) {
+    const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.25, 12), dark);
+    wh.rotation.x = Math.PI / 2;
+    wh.position.set(wx, 0.32, wz);
+    g.add(wh);
+  }
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+makeCart(-14, -14);
+makeCart(12, 14);
+box(2.2, 2.0, 2.2, mat(0x9c7444, 0.1, 0.85), -5, 1.0, -18);
+box(1.8, 1.6, 1.8, mat(0x63717d, 0.6, 0.45), -2.5, 0.8, -19.2);
+
+// Billowing Smoke & Cloud Plumes (matching the video atmosphere)
+const smokePuffs = [];
+for (let i = 0; i < 36; i++) {
+  const r = 4.5 + Math.random() * 9.5;
+  const puff = new THREE.Mesh(
+    new THREE.SphereGeometry(r, 12, 10),
+    new THREE.MeshStandardMaterial({
+      color: i % 4 === 0 ? 0xc9b29c : 0xe4e9ee,
+      roughness: 1,
+      transparent: true,
+      opacity: 0.55 + Math.random() * 0.25
+    })
+  );
+  puff.position.set(-80 + Math.random() * 190, 8 + Math.random() * 42, -55 - Math.random() * 130);
+  puff.scale.set(1.3, 0.75, 1.1);
+  puff.userData = { vx: 0.6 + Math.random() * 1.1, baseY: puff.position.y, phase: Math.random() * 6 };
+  scene.add(puff);
+  smokePuffs.push(puff);
 }
 
-const storyChapters=[
- {name:"1. THE FALLING SKY",minutes:30,target:4,brief:"A mysterious attack cripples the city’s air defences. Reach the carrier and stop the first wave.",objective:"Defeat 4 invaders"},
- {name:"2. SIGNAL IN THE SMOKE",minutes:35,target:5,brief:"A scrambled distress signal leads to a hidden transmitter. Fight through the guards and trace its source.",objective:"Defeat 5 signal guards"},
- {name:"3. THE BROKEN WEB",minutes:35,target:6,brief:"A masked ally is trapped high above the streets. Clear the rooftop and rescue them.",objective:"Clear 6 rooftop attackers"},
- {name:"4. CARRIER UNDER SIEGE",minutes:40,target:7,brief:"The enemy returns with a full assault on the aircraft carrier. Hold the flight deck.",objective:"Defeat 7 assault troops"},
- {name:"5. THE HIDDEN LAB",minutes:35,target:6,brief:"The signal points to a secret laboratory. Destroy its security force before the weapon powers up.",objective:"Defeat 6 lab defenders"},
- {name:"6. CITY OF FLAMES",minutes:40,target:7,brief:"Explosions spread across the skyline. Protect the evacuation route and push back the attackers.",objective:"Defeat 7 attackers"},
- {name:"7. ABOVE THE CLOUDS",minutes:35,target:7,brief:"The mastermind escapes into the sky. Chase the aircraft and break through its escort.",objective:"Defeat 7 aerial escorts"},
- {name:"8. LAST LIGHT",minutes:40,target:8,brief:"Confront the invasion leader and
+// Articulated Humanoid Builder (Hero & Raiders)
+function humanoid(isEnemy = false) {
+  const group = new THREE.Group();
+  const armorMat = isEnemy
+    ? mat(0x28384d, 0.78, 0.28)
+    : mat(0xb31528, 0.82, 0.22, 0x260307, 0.25);
+  const accentMat = isEnemy
+    ? mat(0x4c627a, 0.65, 0.35)
+    : mat(0xe6b23a, 0.85, 0.24);
+  const blackMat = mat(0x111722, 0.72, 0.3);
+  const glowMat = isEnemy
+    ? new THREE.MeshBasicMaterial({ color: 0xff334d })
+    : new THREE.MeshBasicMaterial({ color: 0x3ef2ff });
+
+  const limbs = { arms: [], legs: [], hands: [] };
+  function part(geo, m, parent, x, y, z, tag = '') {
+    const o = new THREE.Mesh(geo, m);
+    o.position.set(x, y, z);
+    o.castShadow = true;
+    o.receiveShadow = true;
+    if (tag) o.userData.role = tag;
+    parent.add(o);
+    return o;
+  }
+
+  // Torso, chest plate & glowing arc core
+  part(new THREE.CapsuleGeometry(0.56, 0.9, 7, 14), armorMat, group, 0, 2.22, 0, 'armor');
+  part(new THREE.BoxGeometry(0.86, 0.6, 0.24), accentMat, group, 0, 2.52, 0.48, 'accent');
+  part(new THREE.CylinderGeometry(0.18, 0.18, 0.14, 16), glowMat, group, 0, 2.52, 0.63, 'glow');
+  for (let i = 0; i < 3; i++) {
+    part(new THREE.BoxGeometry(0.58 - i * 0.07, 0.15, 0.14), blackMat, group, 0, 1.92 - i * 0.18, 0.42);
+  }
+
+  // Helmet & visor
+  part(new THREE.SphereGeometry(0.46, 20, 16), armorMat, group, 0, 3.34, 0, 'armor');
+  part(new THREE.BoxGeometry(0.6, 0.17, 0.15), glowMat, group, 0, 3.39, 0.41, 'glow');
+  part(new THREE.BoxGeometry(0.36, 0.12, 0.12), accentMat, group, 0, 3.14, 0.39, 'accent');
+
+  // Shoulder pauldrons
+  part(new THREE.SphereGeometry(0.42, 16, 12), accentMat, group, -0.84, 2.79, 0, 'accent');
+  part(new THREE.SphereGeometry(0.42, 16, 12), accentMat, group, 0.84, 2.79, 0, 'accent');
+
+  for (const s of [-1, 1]) {
+    const shoulder = new THREE.Group();
+    shoulder.position.set(s * 0.88, 2.72, 0);
+    group.add(shoulder);
+    part(new THREE.CapsuleGeometry(0.22, 0.56, 5, 10), armorMat, shoulder, 0, -0.42, 0, 'armor');
+    part(new THREE.SphereGeometry(0.24, 12, 10), accentMat, shoulder, 0, -0.76, 0.02, 'accent');
+
+    const fore = new THREE.Group();
+    fore.position.set(0, -0.76, 0.02);
+    shoulder.add(fore);
+    part(new THREE.CapsuleGeometry(0.21, 0.55, 5, 10), armorMat, fore, 0, -0.35, 0.03, 'armor');
+    part(new THREE.BoxGeometry(0.36, 0.32, 0.4), blackMat, fore, 0, -0.73, 0.12);
+    const fist = part(new THREE.SphereGeometry(0.23, 12, 10), glowMat, fore, 0, -0.86, 0.18, 'glow');
+    limbs.arms.push({ pivot: shoulder, fore, side: s });
+    limbs.hands.push(fist);
+
+    const hip = new THREE.Group();
+    hip.position.set(s * 0.34, 1.55, 0);
+    group.add(hip);
+    part(new THREE.CapsuleGeometry(0.27, 0.6, 5, 10), blackMat, hip, 0, -0.47, 0);
+    part(new THREE.SphereGeometry(0.24, 12, 10), accentMat, 
