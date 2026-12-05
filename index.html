@@ -1,79 +1,229 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Superhero Arena 3D</title><style>
-:root{--cyan:#53eaff;--pink:#ff3d8e}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050914;color:#eafaff;font-family:system-ui,Segoe UI,Arial}canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:linear-gradient(135deg,#07182cdd,#10102bdd);border:1px solid #55eaff66;box-shadow:0 0 22px #00d9ff22,inset 0 0 18px #00d9ff12;border-radius:14px;padding:10px 13px;backdrop-filter:blur(10px)}.brand{font-weight:900;letter-spacing:2px;color:var(--cyan);font-size:13px}.stat{font-size:12px;color:#a9cbd8;margin-top:4px}.health{width:190px;height:8px;background:#26394b;border-radius:8px;margin-top:7px;overflow:hidden}.health span{display:block;height:100%;width:100%;background:linear-gradient(90deg,#29f0b4,#d5ff64);transition:width .2s}.right{display:flex;gap:8px;align-items:flex-start}.pill{font-size:12px;color:#bdeefa}.center{position:absolute;top:15%;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 8px #000}.center b{font-size:clamp(18px,3vw,28px);letter-spacing:3px;color:#fff}.center div{font-size:12px;color:#a7dbe9;margin-top:4px}#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);opacity:.75}#cross:before,#cross:after{content:'';position:absolute;background:#a8f8ff;box-shadow:0 0 8px #00dfff}#cross:before{width:1px;height:22px;left:10px}#cross:after{height:1px;width:22px;top:10px}#bottom{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}.action{border:1px solid #5cecff88;background:linear-gradient(145deg,#12334acc,#10152dcc);color:white;border-radius:12px;padding:11px 16px;font-weight:800;letter-spacing:1px;box-shadow:0 0 15px #00cfff22;min-width:88px}.action:active{background:#126080}.hint{position:absolute;bottom:18px;left:16px;font-size:11px;color:#9abac7;max-width:230px;line-height:1.5}.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#142c48dd,#020611f5);z-index:5;padding:18px}.card{width:min(620px,100%);border:1px solid #5cecff88;border-radius:22px;padding:24px;background:linear-gradient(145deg,#0b1d33f5,#101022f5);box-shadow:0 0 60px #00cfff25;text-align:center}.card h1{font-size:clamp(27px,6vw,44px);margin:0;color:#eaffff;letter-spacing:2px}.card h1 span{color:var(--cyan)}.sub{color:#9cc8d7;font-size:13px;margin:8px 0 18px}.roster{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}.hero{padding:10px 4px;border:1px solid #42637b;border-radius:12px;background:#0a1728;color:#dffaff;font-size:11px;cursor:pointer}.hero strong{display:block;font-size:21px;margin-bottom:3px}.hero.selected{border-color:#54edff;box-shadow:0 0 15px #00dfff55;background:#123149}.start{background:linear-gradient(90deg,#00bcd4,#6d65ff);border:0;border-radius:12px;color:#00121b;font-weight:950;letter-spacing:2px;padding:14px 28px;font-size:15px;cursor:pointer;width:min(280px,100%)}.onlineRow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0;color:#bdeefa;font-size:12px}.onlineRow input{accent-color:#43eaff}.onlineRow input[type=text]{width:min(260px,75vw);background:#07182c;color:#eaffff;border:1px solid #56eaff88;border-radius:8px;padding:9px}.small{font-size:11px;color:#86aaba;margin-top:12px;line-height:1.5}#mobile{position:fixed;bottom:18px;left:15px;display:none;pointer-events:auto;gap:7px;align-items:end}#stick{width:112px;height:112px;border-radius:50%;background:#12344a88;border:1px solid #65eaff88;position:relative;touch-action:none}#nub{width:42px;height:42px;border-radius:50%;background:#6beeffaa;position:absolute;left:34px;top:34px;border:1px solid white}#mobileBtns{display:flex;gap:8px;flex-direction:column}#mobileBtns button{width:65px;height:48px;border-radius:13px;border:1px solid #68eaff99;background:#12344acc;color:white;font-weight:900;touch-action:none}#toast{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);font-size:26px;font-weight:900;color:white;text-shadow:0 0 18px #00dfff;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}
-@media(max-width:700px){.roster{grid-template-columns:repeat(3,1fr)}.hint{display:none}#bottom{bottom:145px}.health{width:125px}.center{top:105px}.right .panel{padding:8px}.top{top:8px;left:8px;right:8px}#mobile{display:flex}}
-</style></head><body>
-<div id="hud"><div class="top"><div class="panel"><div class="brand">NEXUS // HERO PROTOCOL</div><div id="heroName" class="stat">IRON MAN · LEVEL 1</div><div class="health"><span id="hpbar"></span></div><div class="stat" id="hptext">100 / 100 HP</div></div><div class="right"><div class="panel"><div class="pill">SCORE <b id="score">0000</b></div><div class="pill">THREATS <b id="threats">0</b></div></div><div class="panel"><div class="pill">WAVE <b id="wave">01</b></div></div></div></div><div class="center"><b id="mission">CITY UNDER ATTACK</b><div id="missionSub">ELIMINATE THE DRONES · SURVIVE</div></div><div id="cross"></div><div class="hint">WASD / arrows: move · Mouse: aim · Click: attack<br>Space: jump · Q: special ability · Shift: sprint</div><div id="bottom"><button class="action" id="attack">ATTACK</button><button class="action" id="special">SPECIAL [Q]</button><button class="action" id="jump">JUMP</button></div></div>
-<div id="mobile"><div id="stick"><div id="nub"></div></div><div id="mobileBtns"><button id="mAttack">BLAST</button><button id="mSpecial">POWER</button><button id="mJump">JUMP</button></div></div><div id="toast"></div>
-<div class="overlay" id="menu"><div class="card"><div class="brand">MULTIVERSE COMBAT SIMULATION</div><h1>SUPERHERO <span>ARENA</span></h1><div class="sub">Choose your champion. Defend the neon city. Become a legend.</div><div class="roster" id="roster"></div><div style="margin:12px auto 14px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;color:#a9d9e8;font-size:12px;font-weight:800;letter-spacing:1px">TEAM SIZE <select id="teamSize" style="background:#102b42;color:#eaffff;border:1px solid #56eaff;border-radius:9px;padding:10px;font-weight:800"><option value="2">2 VS 2</option><option value="3">3 VS 3</option><option value="4">4 VS 4</option><option value="5">5 VS 5</option></select></div><div class="onlineRow"><label><input id="onlineMode" type="checkbox"> ONLINE · REAL PLAYERS</label><input id="playerName" type="text" maxlength="18" placeholder="Player name" aria-label="Player name"><input id="serverUrl" type="text" value="ws://localhost:8080" aria-label="Game server WebSocket URL"></div><div id="netStatus" class="small">Online matches use server-owned movement, health, damage and server-issued player IDs. Deploy the included Node server first.</div><div class="small" style="color:#68f0c0">ANTI-CHEAT: CLIENT GUARDS ENABLED · SERVER VALIDATION REQUIRED</div><button class="start" id="start">START TEAM MATCH</button><div class="small">3D browser prototype · Desktop and mobile controls · Original arena combat experience<br>Fan-made concept. Marvel character names are used for this personal prototype.</div></div></div>
-<div id="toast"></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SKYFORGE — Carrier Hero Assault</title>
+<style>
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d18;font-family:Arial,Helvetica,sans-serif;color:#fff;touch-action:none}
+  #game{position:fixed;inset:0}
+  #hud{position:fixed;inset:0;pointer-events:none}
+  .top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .brand{font-weight:900;letter-spacing:2px;font-size:15px;text-shadow:0 2px 10px #000}
+  .panel{background:#07111dcc;border:1px solid #75d9ff55;border-radius:12px;padding:9px 12px;backdrop-filter:blur(8px);box-shadow:0 6px 25px #0006}
+  .health{width:150px;height:8px;background:#38232a;border-radius:9px;margin-top:6px;overflow:hidden}
+  #hpbar{height:100%;width:100%;background:linear-gradient(90deg,#ff354f,#ffb04b);transition:width .15s}
+  #mission{position:absolute;top:78px;left:14px;font-size:12px;color:#d5e7f5;max-width:230px}
+  #centerMsg{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(20px,4vw,38px);letter-spacing:2px;text-align:center;text-shadow:0 3px 15px #000;opacity:0;transition:opacity .25s}
+  #bottom{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);text-align:center;font-size:11px;color:#d4e5f2;text-shadow:0 2px 5px #000;white-space:nowrap}
+  #cross{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);opacity:.9}
+  #cross:before,#cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 5px #00d9ff}
+  #cross:before{width:2px;height:18px;left:8px}#cross:after{height:2px;width:18px;top:8px}
+  #controls{position:absolute;bottom:22px;right:16px;display:flex;gap:10px;pointer-events:auto}
+  .btn{width:66px;height:66px;border-radius:50%;border:1px solid #9ceaff88;background:#071a2dcc;color:white;font-weight:900;font-size:11px;box-shadow:0 4px 18px #0008;touch-action:none}
+  .btn:active{background:#087baacc;transform:scale(.96)}
+  #stick{position:absolute;bottom:28px;left:25px;width:112px;height:112px;border-radius:50%;border:1px solid #b8eaff66;background:#071a2d88;pointer-events:auto;touch-action:none}
+  #nub{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:#b8eaff88;border:1px solid #fff9}
+  #start{position:fixed;inset:0;background:linear-gradient(130deg,#06101deF,#0a2039dd),radial-gradient(circle at 70% 30%,#12628b66,transparent 40%);display:flex;align-items:center;justify-content:center;text-align:center;z-index:5}
+  #start .card{width:min(88vw,460px);padding:28px 22px;border:1px solid #79dfff66;border-radius:20px;background:#071421e8;box-shadow:0 20px 80px #000b}
+  h1{margin:0 0 8px;font-size:clamp(32px,8vw,54px);letter-spacing:4px}
+  .sub{color:#b8d5e7;line-height:1.5;font-size:14px}
+  #play{margin-top:18px;padding:15px 35px;border:0;border-radius:30px;background:linear-gradient(90deg,#00b8e8,#2471ff);color:white;font-weight:900;font-size:16px;letter-spacing:1px}
+  .tiny{font-size:11px;color:#8baabd;margin-top:14px;line-height:1.5}
+  @media(min-width:800px){#stick,#controls{opacity:.72}.btn{width:58px;height:58px}}
+
+  #start{background:linear-gradient(90deg,rgba(2,7,16,.94),rgba(2,7,16,.72) 42%,rgba(2,7,16,.12));align-items:center;justify-content:flex-start;text-align:left;overflow:hidden}
+  #start:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 72% 32%,#ed263544,transparent 28%),linear-gradient(0deg,#050a14aa,transparent 55%);pointer-events:none}
+  .menu-wrap{position:relative;z-index:3;width:100%;height:100%;display:flex;align-items:center;padding:clamp(20px,5vw,70px);box-sizing:border-box}
+  .menu-brand{position:absolute;top:24px;left:clamp(20px,5vw,70px);display:flex;flex-direction:column;gap:3px;letter-spacing:3px;text-shadow:0 2px 12px #000}
+  .menu-brand span{font-size:10px;color:#ff5266;font-weight:900}.menu-brand b{font-size:17px}.menu-brand small{font-size:9px;color:#a9bdcf}
+  .menu-card{width:min(360px,88vw);margin-top:45px;text-shadow:0 2px 10px #000}
+  .menu-card h1{font-size:clamp(44px,8vw,76px);line-height:.83;letter-spacing:-2px;font-style:italic;margin:12px 0 18px}
+  .menu-card h1 em{color:#fa344e;font-style:italic}
+  .eyebrow{font-size:10px;letter-spacing:2px;color:#ff9ba7;font-weight:900}
+  .menu-card .sub{max-width:300px;margin-bottom:22px}
+  .menu-action{display:block;width:100%;padding:14px 18px;margin:9px 0;border:1px solid #ff627766;border-radius:5px;background:linear-gradient(90deg,#d91e39,#861326);color:white;font-weight:900;letter-spacing:2px;text-align:left;cursor:pointer}
+  .menu-action.secondary{background:#07111dcc;border-color:#b7d6ed55;padding:11px 18px;font-size:12px}
+  .menu-card .tiny{margin-top:16px}
+  .settings-panel{display:none;position:absolute;z-index:5;left:clamp(20px,5vw,70px);top:50%;transform:translateY(-42%);width:min(330px,82vw);padding:20px;background:#071421f2;border:1px solid #ff526688;border-radius:12px;box-shadow:0 20px 80px #000c}
+  .settings-panel.open{display:block}.settings-head{font-weight:900;letter-spacing:2px;margin-bottom:18px;display:flex;justify-content:space-between}
+  .settings-head button{background:none;color:white;border:0;font-size:18px}
+  .settings-panel label{display:block;font-size:12px;color:#c6d9e7;margin:13px 0}
+  .settings-panel select{display:block;width:100%;margin-top:7px;padding:10px;background:#10283a;color:white;border:1px solid #6e9db8;border-radius:5px}
+  .settings-panel input[type=range]{display:block;width:100%;margin-top:9px}
+  .settings-panel .checkrow{display:flex;align-items:center;gap:9px}
+  @media(max-width:650px){.menu-wrap{align-items:flex-end;padding:24px}.menu-card{margin:0 0 10px}.menu-brand{top:18px}.settings-panel{left:24px;top:48%}}
+
+
+  #rosterPanel{max-height:72vh;overflow:auto}
+  .roster-item{padding:9px;margin:7px 0;border:1px solid #6e9db855;border-radius:7px;background:#10283a;color:#d9e9f5;font-size:12px}
+  .roster-item.locked{opacity:.55}
+  .roster-item strong{color:#fff}
+  .campaign-note{font-size:10px;letter-spacing:1.3px;color:#ffb5bf;border-left:2px solid #ff405b;padding:7px 10px;margin:12px 0 16px;background:#190d18aa}
+  #storyHud{position:absolute;top:126px;left:14px;max-width:260px;padding:10px 12px;border:1px solid #ff526688;border-radius:9px;background:#120b18dd;color:#fff;font-size:11px;display:none;line-height:1.45}
+  #storyHud b{display:block;color:#ff9eaa;letter-spacing:1px;margin-bottom:4px}
+
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div class="top">
+  <div><div class="brand">✦ SKYFORGE <span style="color:#46d9ff">CARRIER ASSAULT</span></div><div class="health"><div id="hpbar"></div></div><div style="font-size:10px;margin-top:4px;color:#c5dbea">ARMOR <span id="hptext">100</span>%</div></div>
+  <div style="display:flex;gap:7px;align-items:flex-start">
+   <button id="switchCharacter" class="panel" style="pointer-events:auto;color:#fff;border:1px solid #ff8799;background:#190d18dd;font-weight:900;font-size:11px;padding:9px;cursor:pointer">HERO: MARVEL. MOBILE EDITION</button>
+   <div class="panel" style="font-size:12px;text-align:right">ELIMINATIONS <b id="kills">0</b><br><span style="color:#8ccde8">WAVE <b id="wave">1</b></span></div>
+  </div>
+ </div>
+ <div id="mission" class="panel">MISSION: Clear the flight deck<br>Fly • Fight • Blast • Explore</div>
+ <div id="storyHud"><b id="chapterName"></b><span id="chapterObjective"></span><div id="chapterProgress" style="margin-top:6px;color:#ffd0d6;font-weight:900"></div></div>
+ <div id="cross"></div><div id="centerMsg"></div>
+ <div id="stick"><div id="nub"></div></div>
+ <div id="controls"><button class="btn" id="fly">BOOST</button><button class="btn" id="hit">PUNCH</button><button class="btn" id="fire">BLAST</button></div>
+ <div id="bottom">WASD / LEFT STICK: MOVE &nbsp; • &nbsp; MOUSE / DRAG: AIM &nbsp; • &nbsp; SPACE: BOOST &nbsp; • &nbsp; CLICK: BLAST</div>
+</div>
+<div id="start">
+ <div class="menu-wrap">
+  <div class="menu-brand"><span>MARVEL-STYLE</span><b>HERO UNIVERSE</b><small>FAN-MADE ACTION GAME</small></div>
+  <div class="menu-card">
+   <div class="eyebrow">NEW YORK • CITY UNDER ATTACK</div><h1>MARVEL<br><em>MOBILE EDITION</em></h1>
+   <p class="sub">A lone masked hero must stop a citywide invasion, uncover who is behind it, and save the people of New York.</p>
+   <div class="campaign-note">8 CHAPTERS · SOLO CAMPAIGN · TARGET LENGTH 4H 50M</div>
+   <button id="storyBtn" class="menu-action">STORY MODE</button>
+   <button id="play" class="menu-action secondary">FREE PLAY</button>
+   <button id="settingsBtn" class="menu-action secondary">SETTINGS</button>
+   <button id="displayBtn" class="menu-action secondary">DISPLAY / RESOLUTION</button>
+   <button id="rosterBtn" class="menu-action secondary">CHARACTERS / COLLECTION</button>
+   <button id="controlsBtn" class="menu-action secondary">CONTROLS</button>
+   <div id="rosterPanel" class="settings-panel">
+    <div class="settings-head">HERO COLLECTION <button id="closeRoster">✕</button></div>
+    <div id="rosterList"></div>
+    <p class="tiny">Complete story missions to unlock a random hero. Only your first hero is available at the beginning.</p>
+   </div>
+   <div class="tiny">Fan-made browser prototype • Best in landscape mode</div>
+  </div>
+  <div id="settingsPanel" class="settings-panel">
+   <div class="settings-head">GAME SETTINGS <button id="closeSettings">✕</button></div>
+   <label>Display resolution<select id="resolution"><option value="auto">Auto / Device</option><option value="1280">1280 × 720</option><option value="1600">1600 × 900</option><option value="1920">1920 × 1080</option></select></label>
+   <label>Graphics quality<select id="quality"><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+   <label>Camera sensitivity<input id="sensitivity" type="range" min="1" max="10" value="5"></label>
+   <label class="checkrow"><input id="shadows" type="checkbox" checked> Dynamic shadows</label>
+   <button id="applySettings" class="menu-action">APPLY SETTINGS</button>
+  </div>
+ </div>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
 <script type="module">
 import * as THREE from 'three';
-const heroes=[['Iron Man','🦾',0xc52c37,0xffc34d,'Repulsor Overdrive'],['Spider-Man','🕷️',0xc92736,0x176bce,'Web Storm'],['Thor','⚡',0x3979bd,0x9cecff,'God of Thunder'],['Hulk','💚',0x278d45,0x9aff54,'Gamma Smash'],['Captain America','🛡️',0x2259a6,0xf0f5ff,'Vibranium Surge'],['Black Panther','🐾',0x242a39,0x9b6cff,'Shadow Pounce'],['Doctor Strange','✨',0x9a3b27,0xffa64d,'Mystic Rift'],['Wolverine','🐺',0xc5a52b,0xf5e5a2,'Berserker Fury'],['Deadpool','💀',0x9e1e2a,0xffd5d5,'Maximum Effort'],['Captain Marvel','🌟',0x254f9e,0xffd45c,'Photon Nova']];
-let selected=0,teamSize=2,scene,camera,renderer,clock,player,playerMat,targets=[],allies=[],shots=[],score=0,hp=100,wave=1,started=false,keys={},aim=new THREE.Vector3(0,0,-1),lastShot=0,abilityReady=0,velY=0,grounded=true,moveTouch={x:0,y:0},matchOver=false;
-const $=id=>document.getElementById(id);const mat=(c,em=0)=>new THREE.MeshStandardMaterial({color:c,metalness:.5,roughness:.28,emissive:em,emissiveIntensity:.35});
-function buildRoster(){heroes.forEach((h,i)=>{let d=document.createElement('div');d.className='hero'+(i===selected?' selected':'');d.innerHTML=`<strong>${h[1]}</strong>${h[0]}`;d.onclick=()=>{selected=i;document.querySelectorAll('.hero').forEach((x,j)=>x.classList.toggle('selected',i===j))};$('roster').appendChild(d)})}buildRoster();
-function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x050b18);scene.fog=new THREE.FogExp2(0x071426,.012);camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,350);renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;document.body.appendChild(renderer.domElement);clock=new THREE.Clock();
-scene.add(new THREE.HemisphereLight(0x8acbff,0x151020,2));let sun=new THREE.DirectionalLight(0xb7e6ff,3);sun.position.set(-30,50,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);let pink=new THREE.PointLight(0xff2277,65,90);pink.position.set(18,12,-20);scene.add(pink);let blue=new THREE.PointLight(0x00cfff,65,90);blue.position.set(-20,9,15);scene.add(blue);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(240,240),mat(0x101b2c));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);let grid=new THREE.GridHelper(240,100,0x147a9b,0x19364c);grid.position.y=.015;scene.add(grid);
-// skyline
-for(let i=0;i<65;i++){let x=(Math.random()-.5)*190,z=-35-Math.random()*90,w=4+Math.random()*7,h=8+Math.random()*38;let b=new THREE.Mesh(new THREE.BoxGeometry(w,h,5+Math.random()*7),mat(i%3===0?0x172d48:0x101e34));b.position.set(x,h/2,z);b.castShadow=true;scene.add(b);for(let y=3;y<h-2;y+=3.2)for(let xx=-w/2+1;xx<w/2-1;xx+=2){let win=new THREE.Mesh(new THREE.BoxGeometry(.55,.85,.08),new THREE.MeshBasicMaterial({color:Math.random()>.45?0x18bde0:0xff3e8d}));win.position.set(x+xx,y,z+3.02);scene.add(win)}}
-// platforms and luminous pillars
-for(let i=0;i<18;i++){let a=i/18*Math.PI*2,r=22+Math.random()*16,x=Math.cos(a)*r,z=Math.sin(a)*r;let p=new THREE.Mesh(new THREE.CylinderGeometry(.8,1.2,5+Math.random()*8,8),mat(0x18334d,0x052c45));p.position.set(x,2.5,z);scene.add(p);let ring=new THREE.Mesh(new THREE.TorusGeometry(1.1,.07,8,24),new THREE.MeshBasicMaterial({color:0x35eaff}));ring.rotation.x=Math.PI/2;ring.position.set(x,5,z);scene.add(ring)}
-createPlayer();for(let i=0;i<teamSize;i++)spawnEnemy();for(let i=0;i<teamSize-1;i++)spawnAlly(i);camera.position.set(0,5,10);animate();}
-function createPlayer(){let h=heroes[selected];player=new THREE.Group();playerMat=mat(h[2],h[3]);let torso=new THREE.Mesh(new THREE.CapsuleGeometry(.58,.9,5,10),playerMat);torso.position.y=1.55;torso.castShadow=true;player.add(torso);let head=new THREE.Mesh(new THREE.SphereGeometry(.38,16,12),mat(0xe3d6ca));head.position.y=2.55;player.add(head);let visor=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.12),new THREE.MeshBasicMaterial({color:h[3]}));visor.position.set(0,2.58,.33);player.add(visor);for(let s of [-1,1]){let arm=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.72,4,8),playerMat);arm.position.set(s*.72,1.65,0);arm.rotation.z=s*-.18;player.add(arm);let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.72,4,8),mat(0x172338));leg.position.set(s*.28,.55,0);player.add(leg)}let aura=new THREE.Mesh(new THREE.TorusGeometry(.8,.035,8,48),new THREE.MeshBasicMaterial({color:h[3]}));aura.rotation.x=Math.PI/2;aura.position.y=.08;player.add(aura);player.position.set(0,0,4);scene.add(player)}
-function makeFighter(color,glow){let g=new THREE.Group(),body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.78,5,9),mat(color,glow));body.position.y=1.35;body.castShadow=true;g.add(body);let head=new THREE.Mesh(new THREE.SphereGeometry(.31,14,10),mat(0xcbd9e5));head.position.y=2.35;g.add(head);let visor=new THREE.Mesh(new THREE.BoxGeometry(.48,.12,.1),new THREE.MeshBasicMaterial({color:glow}));visor.position.set(0,2.37,.28);g.add(visor);for(let side of [-1,1]){let leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.55,4,7),mat(0x172338));leg.position.set(side*.22,.48,0);g.add(leg)}let ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.035,6,24),new THREE.MeshBasicMaterial({color:glow}));ring.rotation.x=Math.PI/2;ring.position.y=.08;g.add(ring);return g}
-function spawnEnemy(){let g=makeFighter(0x641b39,0xff326f),a=Math.random()*Math.PI*2,r=17+Math.random()*12;g.position.set(Math.cos(a)*r,0,Math.sin(a)*r-3);g.userData={hp:3,speed:2+Math.random()*0.7,hit:0,fire:0};scene.add(g);targets.push(g)}
-function spawnAlly(i){let g=makeFighter(0x155078,0x39eaff);g.position.set((i%2?1:-1)*(3+Math.floor(i/2)*2),0,5+Math.floor(i/2)*3);g.userData={hp:100,speed:3.4,fire:0,slot:i};scene.add(g);allies.push(g)}
-function endMatch(won){if(matchOver)return;matchOver=true;started=false;toast(won?'TEAM VICTORY!':'TEAM DEFEATED');$('mission').textContent=won?'VICTORY':'DEFEAT';$('missionSub').textContent='FINAL SCORE '+score+' · TEAM SIZE '+teamSize+' VS '+teamSize;setTimeout(()=>{$('menu').style.display='grid';$('start').textContent='PLAY AGAIN'},1800)}
-function projectile(from,dir,color,speed=32,damage=1){let m=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),new THREE.MeshBasicMaterial({color}));m.position.copy(from);scene.add(m);shots.push({mesh:m,dir:dir.clone().normalize(),life:2,speed,damage})}
-function attack(){if(!started)return;let now=performance.now();if(now-lastShot<230)return;lastShot=now;let origin=player.position.clone().add(new THREE.Vector3(0,1.7,0));let dir=aim.clone();if(!isFinite(dir.x))dir.set(0,0,-1);projectile(origin,dir,heroes[selected][3],42,1);}
-function special(){if(!started||performance.now()<abilityReady)return;abilityReady=performance.now()+6500;let color=heroes[selected][3];for(let i=0;i<20;i++){let a=i/20*Math.PI*2;projectile(player.position.clone().add(new THREE.Vector3(0,1.3,0)),new THREE.Vector3(Math.cos(a),.05,Math.sin(a)),color,28,3)}toast(heroes[selected][4].toUpperCase());}
-function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;setTimeout(()=>$('toast').style.opacity=0,950)}
-function jump(){if(grounded){velY=8.5;grounded=false}}
-function update(dt){if(!started)return;let f=new THREE.Vector3(0,0,0);if(keys.KeyW||keys.ArrowUp)f.z-=1;if(keys.KeyS||keys.ArrowDown)f.z+=1;if(keys.KeyA||keys.ArrowLeft)f.x-=1;if(keys.KeyD||keys.ArrowRight)f.x+=1;f.x+=moveTouch.x;f.z+=moveTouch.y;if(f.length()>1)f.normalize();let speed=(keys.ShiftLeft?12:7.5);player.position.addScaledVector(f,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-45,45);player.position.z=THREE.MathUtils.clamp(player.position.z,-48,35);if(f.lengthSq()>.01)player.rotation.y=Math.atan2(f.x,f.z);velY-=20*dt;player.position.y+=velY*dt;if(player.position.y<=0){player.position.y=0;velY=0;grounded=true}
-// third-person follow camera
-let desired=new THREE.Vector3(player.position.x,player.position.y+4.1,player.position.z+8.5);camera.position.lerp(desired,1-Math.pow(.001,dt));let look=player.position.clone().add(new THREE.Vector3(0,1.4,-7));camera.lookAt(look);aim.copy(look.clone().sub(camera.position).normalize());
-for(let i=shots.length-1;i>=0;i--){let s=shots[i];s.mesh.position.addScaledVector(s.dir,s.speed*dt);s.life-=dt;let remove=s.life<=0;if(!remove){for(let j=targets.length-1;j>=0;j--){let e=targets[j];if(s.mesh.position.distanceTo(e.position.clone().add(new THREE.Vector3(0,1,0)))<1.25){e.userData.hp-=s.damage;remove=true;if(e.userData.hp<=0){scene.remove(e);targets.splice(j,1);score+=100;$('score').textContent=String(score).padStart(4,'0');$('threats').textContent=targets.length;if(targets.length===0)endMatch(true)}break}}}if(remove){scene.remove(s.mesh);shots.splice(i,1)}}
-for(let e of targets){let d=player.position.clone().sub(e.position);d.y=0;let dist=d.length();if(dist>8){d.normalize();e.position.addScaledVector(d,e.userData.speed*dt);e.lookAt(player.position.x,1,player.position.z)}else if(performance.now()-e.userData.fire>1050){e.userData.fire=performance.now();let v=player.position.clone().add(new THREE.Vector3(0,1,0)).sub(e.position.clone().add(new THREE.Vector3(0,1.5,0))).normalize();projectile(e.position.clone().add(new THREE.Vector3(0,1.5,0)),v,0xff3977,19,8)}e.rotation.y+=dt*.6}
-for(let i=0;i<allies.length;i++){let a=allies[i],slot=a.userData.slot,goal=player.position.clone().add(new THREE.Vector3((slot%2?1:-1)*(3+Math.floor(slot/2)*2),0,4+Math.floor(slot/2)*2)),delta=goal.sub(a.position);delta.y=0;if(delta.length()>1.3){delta.normalize();a.position.addScaledVector(delta,a.userData.speed*dt);a.lookAt(a.position.clone().add(delta))}let target=null,best=30;for(let e of targets){let dist=a.position.distanceTo(e.position);if(dist<best){best=dist;target=e}}if(target&&performance.now()-a.userData.fire>800){a.userData.fire=performance.now();let v=target.position.clone().add(new THREE.Vector3(0,1.3,0)).sub(a.position.clone().add(new THREE.Vector3(0,1.5,0))).normalize();projectile(a.position.clone().add(new THREE.Vector3(0,1.5,0)),v,0x42eaff,31,1)}}
-for(let i=shots.length-1;i>=0;i--){let s=shots[i];if(s.mesh.material.color.getHex()===0xff3977&&s.mesh.position.distanceTo(player.position.clone().add(new THREE.Vector3(0,1,0)))<1.1){hp=Math.max(0,hp-s.damage);$('hpbar').style.width=hp+'%';$('hptext').textContent=hp+' / 100 HP';scene.remove(s.mesh);shots.splice(i,1);if(hp<=0)endMatch(false)}}
-$('threats').textContent=targets.length; $('threats').textContent=targets.length+' ENEMIES'; }
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);update(dt);renderer.render(scene,camera)}
-$('start').onclick=()=>{teamSize=Number($('teamSize').value)||2;if(!renderer)init();selectedHeroReset();$('menu').style.display='none';started=true;matchOver=false;$('mission').textContent=teamSize+' VS '+teamSize+' TEAM BATTLE';$('missionSub').textContent='ELIMINATE THE OPPOSING TEAM';toast('TEAM MATCH STARTED')};function selectedHeroReset(){if(player){scene.remove(player);player=null}allies.forEach(a=>scene.remove(a));allies=[];score=0;hp=100;wave=1;targets.forEach(e=>scene.remove(e));targets=[];shots.forEach(s=>scene.remove(s.mesh));shots=[];$('score').textContent='0000';$('hpbar').style.width='100%';$('hptext').textContent='100 / 100 HP';$('wave').textContent='01';$('heroName').textContent=heroes[selected][0].toUpperCase()+' · TEAM '+teamSize;createPlayer();for(let i=0;i<teamSize;i++)spawnEnemy();for(let i=0;i<teamSize-1;i++)spawnAlly(i)}
-window.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}if(e.code==='KeyQ')special()});window.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('mousedown',()=>{if(started)attack()});$('attack').onclick=attack;$('special').onclick=special;$('jump').onclick=jump;$('mAttack').ontouchstart=e=>{e.preventDefault();attack()};$('mSpecial').ontouchstart=e=>{e.preventDefault();special()};$('mJump').ontouchstart=e=>{e.preventDefault();jump()};$('mAttack').onclick=attack;$('mSpecial').onclick=special;$('mJump').onclick=jump;
-let stick=$('stick'),nub=$('nub'),active=false;function stickMove(e){let r=stick.getBoundingClientRect(),p=e.touches?e.touches[0]:e,dx=p.clientX-(r.left+r.width/2),dy=p.clientY-(r.top+r.height/2),len=Math.min(36,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);moveTouch.x=Math.cos(a)*len/36;moveTouch.y=Math.sin(a)*len/36;nub.style.left=(34+Math.cos(a)*len)+'px';nub.style.top=(34+Math.sin(a)*len)+'px'}stick.addEventListener('touchstart',e=>{active=true;stickMove(e)},{passive:false});stick.addEventListener('touchmove',e=>{if(active){e.preventDefault();stickMove(e)}},{passive:false});window.addEventListener('touchend',()=>{active=false;moveTouch={x:0,y:0};nub.style.left='34px';nub.style.top='34px'});
+const root=document.querySelector('#game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x8da9bd); scene.fog=new THREE.Fog(0x8da9bd,90,260);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,600);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdceeff,0x394653,2.0));
+const sun=new THREE.DirectionalLight(0xffe2c2,3.2);sun.position.set(-45,75,30);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+const mat=(c,m=0,r=.55)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
+const deckMat=mat(0x303b48,.65,.8), edgeMat=mat(0x121d2a,.7), yellow=mat(0xf4b82d,.35), white=mat(0xc8d2d8,.2), red=mat(0xb9162b,.65,.28), dark=mat(0x111722,.7,.3), glow=new THREE.MeshBasicMaterial({color:0x23dfff}), enemyGlow=new THREE.MeshBasicMaterial({color:0xff334d});
+const deck=new THREE.Mesh(new THREE.BoxGeometry(150,3,82),deckMat);deck.position.y=-1.5;deck.receiveShadow=true;scene.add(deck);
+const ocean=new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),new THREE.MeshStandardMaterial({color:0x164d70,metalness:.45,roughness:.28}));ocean.rotation.x=-Math.PI/2;ocean.position.y=-5;scene.add(ocean);
+function box(w,h,d,material,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+for(let x=-68;x<=68;x+=17){box(.55,.04,82,yellow,x,.04,0)}
+for(let z=-37;z<=37;z+=18){box(150,.035,.35,white,0,.05,z)}
+// runway arrows / markings
+for(let x=-48;x<55;x+=14){let a=box(5,.05,.7,white,x,.07,-4);a.rotation.y=0}
+for(let z=-30;z<=30;z+=10){box(1.1,.05,5,yellow,57,.08,z)}
+// island superstructure
+box(22,14,17,edgeMat,47,7,-23);box(20,3,16,mat(0x586b79,.5),47,15,-23);
+for(let i=0;i<5;i++)box(2,7,2,white,39+i*4,20,-23);
+box(2,25,2,dark,53,24,-22);
+// distant coastline / clouds
+for(let i=0;i<18;i++){let cloud=new THREE.Mesh(new THREE.SphereGeometry(5+Math.random()*7,12,10),new THREE.MeshStandardMaterial({color:0xe6edf0,roughness:1,transparent:true,opacity:.65}));cloud.position.set((Math.random()-.5)*300,35+Math.random()*45,-110-Math.random()*100);cloud.scale.y=.45;scene.add(cloud)}
+// aircraft parked on deck
+function makeJet(x,z,s=1){let g=new THREE.Group();let body=new THREE.Mesh(new THREE.ConeGeometry(1.15,10,8),white);body.rotation.x=Math.PI/2;body.position.y=1;g.add(body);let wing=new THREE.Mesh(new THREE.BoxGeometry(11,.22,2.5),edgeMat);wing.position.set(0,.6,0);g.add(wing);let tail=new THREE.Mesh(new THREE.BoxGeometry(4,.18,1.3),white);tail.position.set(0,1,-3.7);g.add(tail);g.position.set(x,0,z);g.scale.setScalar(s);g.rotation.y=Math.PI/2;scene.add(g);return g}
+makeJet(-42,-25,1.1);makeJet(-43,24,.9);makeJet(20,29,.85);
+// Hero builder: red armored humanoid with glowing chest/core and helmet
+function humanoid(isEnemy=false){
+ const group=new THREE.Group();
+ const armor=isEnemy?mat(0x26364b,.82,.25):mat(0x9f1426,.78,.23);
+ const black=mat(0x101722,.72,.28), trim=mat(isEnemy?0x55d9ff:0xff344b,.65,.22);
+ const skin=mat(0x333b48,.25,.45);
+ const limbs={arms:[],legs:[],hands:[],feet:[]};
+ function part(geo,m,parent,x,y,z){let o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+ // Torso, layered chest armor and abdominal plates
+ part(new THREE.CapsuleGeometry(.57,.92,7,14),armor,group,0,2.22,0);
+ part(new THREE.BoxGeometry(.84,.62,.22),trim,group,0,2.52,.49);
+ part(new THREE.BoxGeometry(.48,.22,.16),glow,group,0,2.53,.62);
+ for(let i=0;i<3;i++)part(new THREE.BoxGeometry(.58-i*.07,.16,.14),black,group,0,1.92-i*.18,.42);
+ // Helmet with face visor and crown
+ part(new THREE.SphereGeometry(.47,20,16),armor,group,0,3.34,0);
+ part(new THREE.BoxGeometry(.62,.19,.15),isEnemy?enemyGlow:glow,group,0,3.39,.405);
+ part(new THREE.BoxGeometry(.38,.13,.12),black,group,0,3.12,.38);
+ // shoulder shells
+ part(new THREE.SphereGeometry(.43,16,12),armor,group,-.83,2.79,0);
+ part(new THREE.SphereGeometry(.43,16,12),armor,group,.83,2.79,0);
+ // Pivoted arms: upper arm, elbow, forearm, fist
+ for(const s of [-1,1]){
+   const shoulder=new THREE.Group();shoulder.position.set(s*.88,2.72,0);group.add(shoulder);
+   part(new THREE.CapsuleGeometry(.23,.58,5,10),black,shoulder,0,-.43,0);
+   part(new THREE.SphereGeometry(.25,12,10),trim,shoulder,0,-.78,.02);
+   const fore=new THREE.Group();fore.position.set(0,-.78,.02);shoulder.add(fore);
+   part(new THREE.CapsuleGeometry(.22,.57,5,10),armor,fore,0,-.36,.03);
+   part(new THREE.BoxGeometry(.38,.34,.42),black,fore,0,-.75,.12);
+   const fist=part(new THREE.SphereGeometry(.24,12,10),trim,fore,0,-.88,.18);
+   limbs.arms.push({pivot:shoulder,fore,side:s});limbs.hands.push(fist);
+   const hip=new THREE.Group();hip.position.set(s*.34,1.55,0);group.add(hip);
+   part(new THREE.CapsuleGeometry(.28,.62,5,10),black,hip,0,-.48,0);
+   part(new THREE.SphereGeometry(.25,12,10),trim,hip,0,-.84,.02);
+   const shin=new THREE.Group();shin.position.set(0,-.84,.02);hip.add(shin);
+   part(new THREE.CapsuleGeometry(.24,.58,5,10),armor,shin,0,-.34,.02);
+   part(new THREE.BoxGeometry(.48,.25,.78),black,shin,0,-.72,.18);
+   limbs.legs.push({pivot:hip,shin,side:s});
+ }
+ // armored back pack and paired turbine housings
+ part(new THREE.BoxGeometry(1.05,.9,.46),black,group,0,2.34,-.52);
+ for(const s of [-1,1]){
+   part(new THREE.CylinderGeometry(.22,.29,.62,14),trim,group,s*.34,1.95,-.83).rotation.x=Math.PI/2;
+   const nozzle=part(new THREE.CylinderGeometry(.13,.18,.12,12),glow,group,s*.34,1.95,-1.16);nozzle.rotation.x=Math.PI/2;
+ }
+ group.userData={limbs,animPhase:Math.random()*6,isEnemy};
+ return group;
+}
 
-// ONLINE MULTIPLAYER: WebSocket matchmaking + replicated player state.
-let net=null,online=false,netId=null,netTeam=0,remotePlayers=new Map(),lastNetSend=0,netReady=false;
-// Defense-in-depth client checks. These deter casual tampering; the authoritative server must repeat every check.
-const AC={seq:0,lastState:0,lastAttack:0,lastSpecial:0,violations:0,mutedUntil:0,lastPos:null,sendWindow:performance.now(),sendCount:0,maxPacketsPerSec:35,maxWalkSpeed:13.5,maxVerticalSpeed:18};
-function acFlag(reason){AC.violations++;netStatus('Anti-cheat: '+reason+' ('+AC.violations+'/5)');if(AC.violations>=5){netStatus('Anti-cheat: connection blocked · suspicious activity');if(net){try{net.close(4003,'anti-cheat violation')}catch{}}online=false;}}
-function acFinite(o,fields){return fields.every(k=>Number.isFinite(o[k]));}
-function acSend(o){if(!net||net.readyState!==WebSocket.OPEN)return;const now=performance.now();if(now-AC.sendWindow>=1000){AC.sendWindow=now;AC.sendCount=0;}if(now<AC.mutedUntil||++AC.sendCount>AC.maxPacketsPerSec){acFlag('packet-rate limit');AC.mutedUntil=now+1500;return;}if(o.type==='state'){if(!acFinite(o,['x','y','z','rot','hp'])||Math.abs(o.x)>50||Math.abs(o.z)>53||o.y<-.5||o.y>12){acFlag('invalid player state');return;}if(AC.lastPos){let d=Math.hypot(o.x-AC.lastPos.x,o.y-AC.lastPos.y,o.z-AC.lastPos.z),elapsed=Math.max(.001,(now-AC.lastState)/1000);if(d/elapsed>AC.maxWalkSpeed+AC.maxVerticalSpeed*.35){acFlag('movement speed anomaly');return;}}AC.lastPos={x:o.x,y:o.y,z:o.z};AC.lastState=now;o.seq=++AC.seq;}else if(o.type==='attack'){if(!acFinite(o,['dx','dy','dz'])||Math.hypot(o.dx,o.dy,o.dz)<.8||Math.hypot(o.dx,o.dy,o.dz)>1.2){acFlag('invalid attack packet');return;}if(now-AC.lastAttack<200){acFlag('fire-rate violation');return;}AC.lastAttack=now;o.seq=++AC.seq;delete o.damage;delete o.color;}else if(o.type==='special'){if(!acFinite(o,['dx','dy','dz'])){acFlag('invalid special packet');return;}o.seq=++AC.seq;}else if(o.type==='input'){if(!acFinite(o,['x','z'])||Math.abs(o.x)>1.01||Math.abs(o.z)>1.01){acFlag('invalid movement input');return;}o.seq=++AC.seq;}else if(o.type==='leave'){o.seq=++AC.seq;}try{net.send(JSON.stringify(o));}catch{acFlag('network send failure');}}
-function netStatus(t){$('netStatus').textContent=t}
-function connectOnline(){return new Promise((resolve,reject)=>{let url=$('serverUrl').value.trim();try{net=new WebSocket(url)}catch(e){reject(e);return}let timer=setTimeout(()=>{try{net.close()}catch{}reject(new Error('Connection timed out'))},8000);net.onopen=()=>{clearTimeout(timer);netReady=true;net.send(JSON.stringify({type:'queue',teamSize,hero:heroes[selected][0],name:$('playerName').value.trim()}));netStatus('Connected · searching for '+teamSize+' vs '+teamSize+' players…');resolve()};net.onerror=()=>{clearTimeout(timer);reject(new Error('Could not connect to game server'))};net.onclose=()=>{netReady=false;netStatus('Disconnected from game server')};net.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
- if(m.type==='identity'){netId=m.id;}
- if(m.type==='queued'){netStatus('Matchmaking · '+m.waiting+' / '+(teamSize*2)+' players')}
- if(m.type==='matchFound'){netId=m.id;netTeam=m.team;netStatus('Match found · Team '+(netTeam+1));$('mission').textContent='ONLINE '+teamSize+' VS '+teamSize;$('missionSub').textContent='REAL PLAYERS CONNECTED';for(let pl of m.players){if(pl.id!==netId)addRemote(pl)} }
- if(m.type==='playerJoined'){addRemote(m.player);toast('PLAYER JOINED')}
- if(m.type==='playerLeft'){let r=remotePlayers.get(m.id);if(r){scene.remove(r.mesh);remotePlayers.delete(m.id)}}
- if(m.type==='snapshot'){for(const pl of m.players||[]){if(pl.id===netId){if(player){player.position.set(pl.x,pl.y,pl.z);player.rotation.y=pl.rot||0;hp=pl.hp;$('hpbar').style.width=hp+'%';$('hptext').textContent=hp+' / 100 HP';}}else{let r=remotePlayers.get(pl.id);if(!r){addRemote(pl);r=remotePlayers.get(pl.id)}if(r){r.target.set(pl.x,pl.y,pl.z);r.mesh.rotation.y=pl.rot||0;r.hero=pl.hero;r.team=pl.team;}}}}
- if(m.type==='damageReport'){let detail=(m.events||[]).map(e=>e.targetName+': '+e.damage+' dmg').join(' | ');let line='Damage dealt: '+m.totalDamage+' · '+(m.breakdown?.directHits||0)+' hits'+(detail?' · '+detail:'');netStatus(line);if(m.totalDamage>0)toast(line);}
- if(m.type==='serverWarning')netStatus('SERVER ANTI-CHEAT: '+m.message+' ('+m.strikes+'/6)');
- if(m.type==='kicked'){netStatus(m.message);online=false;}
- if(m.type==='playerEliminated')toast('PLAYER ELIMINATED');
- if(m.type==='attack'&&m.id!==netId){if(!acFinite(m,['x','y','z','dx','dy','dz'])||Math.abs(m.x)>50||Math.abs(m.z)>53)return;let pos=new THREE.Vector3(m.x,m.y,m.z),dir=new THREE.Vector3(m.dx,m.dy,m.dz);projectile(pos,dir,m.color||0x54eaff,38,1)}
- if(m.type==='matchEnded'){toast(m.message||'MATCH ENDED');netStatus('Match ended')}
- };
- })}
-function addRemote(pl){if(!scene||remotePlayers.has(pl.id))return;let mesh=makeFighter(pl.team===netTeam?0x155078:0x641b39,pl.team===netTeam?0x39eaff:0xff3977);mesh.position.set(pl.x||0,pl.y||0,pl.z||0);scene.add(mesh);remotePlayers.set(pl.id,{mesh,target:new THREE.Vector3(pl.x||0,pl.y||0,pl.z||0),team:pl.team,hero:pl.hero,name:pl.name||'Player'})}
-function sendNet(o){acSend(o)}
-const localAttack=attack;attack=function(){if(!started)return;if(online){sendNet({type:'attack',dx:aim.x,dy:aim.y,dz:aim.z});return;}localAttack()};
-const localSpecial=special;special=function(){if(!started)return;if(online){sendNet({type:'special',dx:aim.x,dy:aim.y,dz:aim.z});return;}localSpecial()};
-const baseUpdate=update;update=function(dt){baseUpdate(dt);if(!started)return;let now=performance.now();if(online&&now-lastNetSend>50){lastNetSend=now;let x=0,z=0;if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;if(keys.KeyW||keys.ArrowUp)z-=1;if(keys.KeyS||keys.ArrowDown)z+=1;x+=moveTouch.x;z+=moveTouch.y;let len=Math.hypot(x,z);if(len>1){x/=len;z/=len;}sendNet({type:'input',x,z,sprint:!!keys.ShiftLeft,jump:!grounded});}for(let r of remotePlayers.values()){r.mesh.position.lerp(r.target,Math.min(1,dt*12))}};
-const originalStart=$('start').onclick;$('start').onclick=async()=>{teamSize=Number($('teamSize').value)||2;online=$('onlineMode').checked;if(online){$('start').disabled=true;try{if(!renderer)init();await connectOnline();selectedHeroReset();$('menu').style.display='none';started=true;matchOver=false;$('start').disabled=false;netStatus('Online match · waiting for players')}catch(e){$('start').disabled=false;online=false;netStatus(e.message+'. Check the server URL and try again.');return}}else{if(net){sendNet({type:'leave'});net.close();net=null}remotePlayers.forEach(r=>scene&&scene.remove(r.mesh));remotePlayers.clear();originalStart()}};
+// Menu backdrop: stylized Manhattan skyline and a wall-clinging web hero.
+const cityGroup=new THREE.Group();scene.add(cityGroup);
+const cityMats=[mat(0x17283b,.35,.7),mat(0x24364a,.3,.65),mat(0x101d2d,.4,.6)];
+for(let i=0;i<24;i++){
+ const w=8+Math.random()*9,h=18+Math.random()*38,d=7+Math.random()*8;
+ const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),cityMats[i%cityMats.length]);
+ b.position.set(-90+i*8,h/2-3,-58-Math.random()*24);b.castShadow=true;cityGroup.add(b);
+ for(let y=5;y<h-3;y+=4)for(let x=-w/2+1;x<w/2-1;x+=2.3){
+  const win=new THREE.Mesh(new THREE.BoxGeometry(.65,1.1,.08),new THREE.MeshBasicMaterial({color:Math.random()>.45?0x62b8db:0xf2b66b,transparent:true,opacity:.5}));
+  win.position.set(x,y,d/2+.05);b.add(win);
+ }
+}
+const menuWall=new THREE.Mesh(new THREE.BoxGeometry(18,46,2),mat(0x293b50,.35,.7));menuWall.position.set(28,20,-39);menuWall.castShadow=true;scene.add(menuWall);
+const wallHero=humanoid(false);wallHero.scale.setScalar(1.2);wallHero.position.set(23,12,-36.5);wallHero.rotation.y=Math.PI;wallHero.rotation.z=-.18;scene.add(wallHero);
 
-window.addEventListener('resize',()=>{if(camera){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}});
-</script></body></html>
+const hero=humanoid(false);hero.position.set(0,0,10);scene.add(hero);
+// Twin animated red-orange exhaust flames with a blue-white hot core.
+const exhausts=[];
+for(let s of [-1,1]){
+ const flame=new THREE.Mesh(new THREE.ConeGeometry(.28,2.0,14),new THREE.MeshBasicMaterial({color:0xff321d,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));
+ flame.rotation.x=Math.PI;flame.position.set(s*.34,1.35,-1.14);hero.add(flame);exhausts.push(flame);
+ const inner=new THREE.Mesh(new THREE.ConeGeometry(.15,1.55,12),new THREE.MeshBasicMaterial({color:0xffa12b,transparent:true,opacity:.96,blending:THREE.AdditiveBlending,depthWrite:false}));
+ inner.rotation.x=Math.PI;inner.position.set(s*.34,1.18,-1.2);hero.add(inner);exhausts.push(inner);
+ const core=new THREE.Mesh(new THREE.ConeGeometry(.075,1.12,10),new THREE.MeshBasicMaterial({color:0xdafaff,transparent:true,opacity:.98,blending:THREE.AdditiveBlending,depthWrite:false}));
+ core.rotation.x=Math.PI;core.position.set(s*.34,1.05,-1.23);hero.add(core);exhausts.push(core);
+}
+
+const storyChapters=[
+ {name:"1. THE FALLING SKY",minutes:30,target:4,brief:"A mysterious attack cripples the city’s air defences. Reach the carrier and stop the first wave.",objective:"Defeat 4 invaders"},
+ {name:"2. SIGNAL IN THE SMOKE",minutes:35,target:5,brief:"A scrambled distress signal leads to a hidden transmitter. Fight through the guards and trace its source.",objective:"Defeat 5 signal guards"},
+ {name:"3. THE BROKEN WEB",minutes:35,target:6,brief:"A masked ally is trapped high above the streets. Clear the rooftop and rescue them.",objective:"Clear 6 rooftop attackers"},
+ {name:"4. CARRIER UNDER SIEGE",minutes:40,target:7,brief:"The enemy returns with a full assault on the aircraft carrier. Hold the flight deck.",objective:"Defeat 7 assault troops"},
+ {name:"5. THE HIDDEN LAB",minutes:35,target:6,brief:"The signal points to a secret laboratory. Destroy its security force before the weapon powers up.",objective:"Defeat 6 lab defenders"},
+ {name:"6. CITY OF FLAMES",minutes:40,target:7,brief:"Explosions spread across the skyline. Protect the evacuation route and push back the attackers.",objective:"Defeat 7 attackers"},
+ {name:"7. ABOVE THE CLOUDS",minutes:35,target:7,brief:"The mastermind escapes into the sky. Chase the aircraft and break through its escort.",objective:"Defeat 7 aerial escorts"},
+ {name:"8. LAST LIGHT",minutes:40,target:8,brief:"Confront the invasion leader and
